@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Store Checkout</title>
+  <style>
+    :root {
+      --bg-page: #fbf9f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f5f2eb;
+      --bg-tag: #eef3ef;
+      --border-subtle: #eae5dc;
+      --border-medium: #d6d0c4;
+      --text-main: #1f2124;
+      --text-muted: #5e5b54;
+      --text-soft: #858077;
+      --accent-green: #23372c;
+      --accent-green-hover: #18271f;
+      --accent-green-subtle: #3f5e4c;
+      --danger-text: #962d2d;
+      --danger-bg: #fdf3f3;
+      --danger-border: #f0d1d1;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --shadow-subtle: 0 1px 3px rgba(32, 28, 24, 0.04);
+      --shadow-hover: 0 3px 8px rgba(32, 28, 24, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+
+    /* Main Container */
+    .store-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    /* Store Header */
+    .store-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-meta {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green-subtle);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .header-security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    /* Fieldset normalization */
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    fieldset:disabled {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    /* Checkout Section Cards */
+    .checkout-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .card-heading {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem 0;
+      color: var(--text-main);
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem 0;
+    }
+
+    /* Products Grid */
+    #products {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    #products li {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #products li:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-hover);
+    }
+
+    #products li:first-child::before {
+      content: "Classic Stationery";
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green-subtle);
+      font-weight: 600;
+      order: 0;
+    }
+
+    #products li:nth-child(2)::before {
+      content: "Fine Writing";
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green-subtle);
+      font-weight: 600;
+      order: 0;
+    }
+
+    #products li .name {
+      order: 1;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    #products li:first-child::after {
+      content: "192 acid-free ruled pages, clothbound hardcover with bookmark ribbon.";
+      order: 2;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: -0.25rem;
+      flex-grow: 1;
+    }
+
+    #products li:nth-child(2)::after {
+      content: "Set of 3 smooth archival black gel ink pens with precision 0.5mm tip.";
+      order: 2;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: -0.25rem;
+      flex-grow: 1;
+    }
+
+    #products button,
+    button[data-testid^="add-"] {
+      order: 3;
+      margin-top: 0.5rem;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      border: 1px solid var(--accent-green);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #products button:hover,
+    button[data-testid^="add-"]:hover {
+      background-color: var(--accent-green-hover);
+      border-color: var(--accent-green-hover);
+    }
+
+    #products button:active,
+    button[data-testid^="add-"]:active {
+      transform: translateY(1px);
+    }
+
+    /* Cart Section */
+    #cart-empty {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    #cart-lines {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #cart-lines li {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto minmax(110px, auto) auto;
+      align-items: center;
+      column-gap: 0.45rem;
+      row-gap: 0.5rem;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    #cart-lines li:last-child {
+      border-bottom: none;
+    }
+
+    #cart-lines li .name {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-main);
+      padding-right: 0.5rem;
+    }
+
+    /* Quantity stepper controls */
+    button[data-testid^="dec-"],
+    button[data-testid^="inc-"] {
+      width: 30px;
+      height: 30px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      transition: background-color 0.15s ease;
+    }
+
+    button[data-testid^="dec-"]:hover,
+    button[data-testid^="inc-"]:hover {
+      background: #ece7dc;
+    }
+
+    input[data-testid^="qty-"] {
+      width: 44px;
+      height: 30px;
+      text-align: center;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 500;
+      -moz-appearance: textfield;
+      padding: 0;
+    }
+
+    input[data-testid^="qty-"]::-webkit-outer-spin-button,
+    input[data-testid^="qty-"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    #cart-lines li > span:not(.name) {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: right;
+      padding: 0 0.25rem;
+    }
+
+    #cart-lines li > span:not(.name) strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    button[data-testid^="remove-"] {
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      transition: color 0.15s ease;
+    }
+
+    button[data-testid^="remove-"]:hover {
+      color: var(--danger-text);
+    }
+
+    /* Responsive Cart Stepper for Narrow Screens */
+    @media (max-width: 560px) {
+      #cart-lines li {
+        grid-template-columns: 1fr auto auto auto auto;
+        grid-template-areas:
+          "name name name name name"
+          "dec qty inc total remove";
+      }
+      #cart-lines li .name {
+        grid-area: name;
+        margin-bottom: 0.35rem;
+      }
+      #cart-lines li button[data-testid^="dec-"] {
+        grid-area: dec;
+      }
+      #cart-lines li input[data-testid^="qty-"] {
+        grid-area: qty;
+      }
+      #cart-lines li button[data-testid^="inc-"] {
+        grid-area: inc;
+      }
+      #cart-lines li > span:not(.name) {
+        grid-area: total;
+        margin-left: auto;
+        padding-left: 0.5rem;
+        text-align: right;
+      }
+      #cart-lines li button[data-testid^="remove-"] {
+        grid-area: remove;
+        margin-left: 0.25rem;
+      }
+    }
+
+    /* Customer details form */
+    .form-group {
+      margin-bottom: 0.5rem;
+    }
+
+    label[for="customer-name"] {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .required-label {
+      font-weight: normal;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+
+    input[type=text],
+    #customer-name {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type=text]:focus,
+    #customer-name:focus {
+      outline: none;
+      border-color: var(--accent-green-subtle);
+      box-shadow: 0 0 0 2px rgba(63, 94, 76, 0.15);
+    }
+
+    input[type=text][aria-invalid="true"],
+    #customer-name[aria-invalid="true"] {
+      border-color: var(--danger-text);
+      background-color: #fffdfd;
+    }
+
+    /* Validation Errors */
+    .error {
+      color: var(--danger-text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      min-height: 0;
+      transition: all 0.15s ease;
+    }
+
+    .error:not(:empty) {
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+    }
+
+    #cart-error:not(:empty) {
+      margin-bottom: 1rem;
+    }
+
+    /* Order Summary Breakdown */
+    .summary-table {
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 0;
+      margin: 1.25rem 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .summary-value {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .summary-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-green-subtle);
+      background: var(--bg-tag);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    #order-total {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Place Order CTA Button */
+    #place-order {
+      display: block;
+      width: 100%;
+      padding: 0.85rem 1.5rem;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      border: 1px solid var(--accent-green);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #place-order:hover:not(:disabled) {
+      background-color: var(--accent-green-hover);
+      border-color: var(--accent-green-hover);
+    }
+
+    #place-order:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    #place-order:disabled {
+      background-color: #dfdbd2;
+      border-color: #d6d1c7;
+      color: #928c82;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .checkout-footer-note {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      text-align: center;
+      margin: 0.75rem 0 0 0;
+    }
+
+    /* Confirmation Section */
+    #confirmation {
+      background: #f7faf7;
+      border: 1px solid #cfe0d5;
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      margin-top: 1.5rem;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .confirmation-status-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2b543c;
+      background: #e5f0e8;
+      border: 1px solid #c9dec0;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    #confirmation h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem 0;
+      color: #1a3826;
+    }
+
+    #confirmation [data-testid="confirmation-message"] {
+      font-size: 0.98rem;
+      color: var(--text-main);
+      margin: 0 0 1.25rem 0;
+      line-height: 1.5;
+    }
+
+    .receipt-box {
+      background: var(--bg-surface);
+      border: 1px solid #dbe6dd;
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid #f0f4f1;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-label {
+      color: var(--text-muted);
+    }
+
+    [data-testid="order-reference"] {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    [data-testid="confirmation-total"] {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    #new-order {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #new-order:hover {
+      background: var(--bg-subtle);
+      border-color: #c4bdad;
+    }
+
+    #new-order:active {
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="store-container">
+    <header class="store-header">
+      <div>
+        <div class="brand-meta">Atelier &amp; Goods</div>
+        <h1>Mini Store Checkout</h1>
+      </div>
+      <div class="header-security-badge">
+        <span>Standard Checkout</span>
+      </div>
+    </header>
+
+    <fieldset id="order-fieldset">
+      <!-- 2. Product Section -->
+      <section class="checkout-card">
+        <h2 class="card-heading">1. Products</h2>
+        <p class="card-description">Select curated items to add to your order</p>
+        <ul id="products" data-testid="products"></ul>
+      </section>
+
+      <!-- 3. Shopping Cart Section -->
+      <section class="checkout-card">
+        <h2 class="card-heading">2. Shopping Cart</h2>
+        <p class="card-description">Review selected items and adjust quantities</p>
+        <p id="cart-empty" data-testid="cart-empty">Your cart is empty.</p>
+        <ul id="cart-lines" data-testid="cart-lines"></ul>
+      </section>
+
+      <!-- 4. Customer Name, 5. Order Summary, 6. Place Order Button inside Form -->
+      <form id="checkout-form" novalidate>
+        <section class="checkout-card">
+          <h2 class="card-heading">3. Customer Details</h2>
+          <p class="card-description">Enter your name for order receipt and dispatch</p>
+          <div class="form-group">
+            <label for="customer-name">Name <span class="required-label">(required)</span></label>
+            <input type="text" id="customer-name" name="name" autocomplete="off" placeholder="Enter your full name" data-testid="name-input">
+            <div id="name-error" class="error" role="alert" data-testid="name-error"></div>
+          </div>
+        </section>
+
+        <section class="checkout-card">
+          <h2 class="card-heading">4. Order Summary</h2>
+          <p class="card-description">Review total before placing your order</p>
+
+          <div class="summary-table">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="order-subtotal" class="summary-value">₹0</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span class="summary-badge">Complimentary</span>
+            </div>
+            <div class="total-row">
+              <span>Order Total</span>
+              <strong id="order-total" data-testid="order-total">₹0</strong>
+            </div>
+          </div>
+
+          <div id="cart-error" class="error" role="alert" data-testid="cart-error"></div>
+
+          <button type="submit" id="place-order" data-testid="place-order">Place Order</button>
+          <p class="checkout-footer-note">All orders are processed securely and dispatched within 24 hours.</p>
+        </section>
+      </form>
+    </fieldset>
+
+    <!-- 7. Success Confirmation -->
+    <section id="confirmation" role="status" data-testid="confirmation" hidden>
+      <span class="confirmation-status-pill">Order Received</span>
+      <h2>Order confirmed</h2>
+      <p data-testid="confirmation-message"></p>
+
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span class="receipt-label">Order reference:</span>
+          <strong data-testid="order-reference"></strong>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Amount:</span>
+          <span data-testid="confirmation-total"></span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Fulfillment:</span>
+          <span>Dispatched via Standard Delivery</span>
+        </div>
+      </div>
+
+      <button type="button" id="new-order" data-testid="new-order">Start a new order</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Keep Subtotal in sync with Order Total for a complete order summary
+    (() => {
+      const orderTotal = document.getElementById('order-total');
+      const orderSubtotal = document.getElementById('order-subtotal');
+      if (orderTotal && orderSubtotal) {
+        const sync = () => { orderSubtotal.textContent = orderTotal.textContent; };
+        const observer = new MutationObserver(sync);
+        observer.observe(orderTotal, { childList: true, characterData: true, subtree: true });
+        sync();
+      }
+    })();
+  </script>
+</body>
+</html>
